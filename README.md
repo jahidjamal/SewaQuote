@@ -37,9 +37,7 @@ SewaQuote/
 │       ├── index.css         Tailwind and brand colours
 │       ├── pages/            One file for each screen
 │       │   └── auth/         Login and Register
-│       ├── components/       Parts used by many pages
-│       │   ├── layouts/      Page frames (AuthLayout)
-│       │   └── ui/           Small parts (Button, Input)
+│       ├── components/       Parts used by many pages (Button, Input, AuthLayout)
 │       └── utils/            Helper functions (validation)
 │
 └── backend/                  Laravel app
@@ -58,6 +56,18 @@ SewaQuote/
 
 The other backend folders (`bootstrap`, `public`, `resources`, `storage`) come with Laravel and rarely need changes.
 
+Setup files in `frontend/`:
+
+| File | Purpose |
+|---|---|
+| `index.html` | The single web page that React loads into |
+| `package.json`, `package-lock.json` | List of packages, and their exact versions |
+| `tsconfig.json` | TypeScript settings |
+| `vite.config.ts` | Settings for Vite, which runs and builds the app |
+| `.oxlintrc.json` | Code checking rules |
+
+In VS Code, `.vscode/settings.json` groups most of these under `package.json` and hides `node_modules`, `vendor` and `dist`.
+
 ## Where to put new files
 
 Add these folders when the first file for them is written, so there are no empty folders.
@@ -66,7 +76,7 @@ Add these folders when the first file for them is written, so there are no empty
 |---|---|
 | Page for one role | `frontend/src/pages/customer`, `provider`, `admin` or `management` |
 | Function that calls the backend | `frontend/src/api` |
-| Reusable button, input or card | `frontend/src/components/ui` |
+| Reusable button, input or card | `frontend/src/components` |
 | API URL | `backend/routes/api.php` |
 | API logic | `backend/app/Http/Controllers` |
 | Input checking rules | `backend/app/Http/Requests` |
