@@ -1,9 +1,9 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import AuthLayout from '../components/AuthLayout'
-import Button from '../components/Button'
-import Input from '../components/Input'
-import { validateLogin, type Errors } from '../utils/validation'
+import AuthLayout from '../../components/layouts/AuthLayout'
+import Button from '../../components/ui/Button'
+import Input from '../../components/ui/Input'
+import { validateLogin, type Errors } from '../../utils/validation'
 
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' })
