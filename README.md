@@ -17,14 +17,15 @@ The frontend and backend are separate apps in one repository. The frontend never
 | Part | Tools |
 |---|---|
 | Frontend | React, TypeScript, Tailwind CSS, Vite |
-| Backend | Laravel (PHP) |
-| Database | MySQL (planned; the new backend uses Laravel's default SQLite file until MySQL is connected) |
+| Backend | Laravel (PHP), Sanctum for login tokens |
+| Database | MySQL |
 
 ## Project status
 
-- Done: login and register page design, form checks, project structure
-- Next: MySQL connection, login and register API
-- Later: Google sign-in, service requests, quotes and bookings
+- Done: register, login and logout, a home page for each role, five service categories, basic service request form
+- Partly done: Google Sign-In (the code is ready, but it needs a Google client ID)
+- Next: provider profile and verification
+- Later: matching, price estimate, quotes and bookings
 
 ## Folder structure
 
@@ -35,15 +36,24 @@ SewaQuote/
 │       ├── main.tsx          Starts the React app
 │       ├── App.tsx           Links each URL to a page
 │       ├── index.css         Tailwind and brand colours
+│       ├── types.ts          Shapes of the data from Laravel
+│       ├── api/              Functions that call Laravel
+│       ├── context/          Remembers who is signed in
 │       ├── pages/            One file for each screen
-│       │   └── auth/         Login and Register
-│       ├── components/       Parts used by many pages (Button, Input, AuthLayout)
-│       └── utils/            Helper functions (validation)
+│       │   ├── auth/         Login, Register, Complete profile
+│       │   ├── customer/     Home, New request
+│       │   ├── provider/     Home
+│       │   ├── admin/        Home
+│       │   └── management/   Home
+│       ├── components/       Parts used by many pages (Button, Input, layouts)
+│       └── utils/            Helper functions (validation, districts)
 │
 └── backend/                  Laravel app
     ├── app/
     │   ├── Http/Controllers/ Receive requests and return answers
-    │   └── Models/           One class for each database table
+    │   ├── Http/Middleware/  Check the user's role
+    │   ├── Models/           One class for each database table
+    │   └── Services/         Check Google Sign-In tokens
     ├── routes/               List of backend URLs
     ├── database/
     │   ├── migrations/       Create the database tables
@@ -70,22 +80,19 @@ In VS Code, `.vscode/settings.json` groups most of these under `package.json` an
 
 ## Where to put new files
 
-Add these folders when the first file for them is written, so there are no empty folders.
-
 | New file | Folder |
 |---|---|
 | Page for one role | `frontend/src/pages/customer`, `provider`, `admin` or `management` |
 | Function that calls the backend | `frontend/src/api` |
 | Reusable button, input or card | `frontend/src/components` |
 | API URL | `backend/routes/api.php` |
-| API logic | `backend/app/Http/Controllers` |
-| Input checking rules | `backend/app/Http/Requests` |
+| API logic and input checks | `backend/app/Http/Controllers` |
 
 Names: React pages and components use `PascalCase` (`Login.tsx`), helper files use `camelCase` (`validation.ts`), and Laravel controllers end in `Controller`.
 
 ## How to run
 
-You need Node.js, PHP and Composer.
+You need Node.js, PHP, Composer and MySQL.
 
 **Backend, first time only**
 
@@ -94,9 +101,13 @@ cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite
-php artisan migrate
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS sewaquote"
+php artisan migrate --seed
 ```
+
+If your MySQL has a password, add `-p` to the `mysql` command and set `DB_PASSWORD` in `backend/.env`.
+
+`--seed` adds the service categories and one test user for each role. The test emails and password are in `backend/database/seeders/UserSeeder.php`. They are only for your own computer.
 
 **Backend** runs at http://localhost:8000
 
@@ -112,6 +123,30 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## API
+
+All addresses start with `http://localhost:8000/api`.
+
+| Method and address | Who can use it | What it does |
+|---|---|---|
+| `POST /auth/register` | Everyone | Makes a customer or provider account |
+| `POST /auth/login` | Everyone, 5 attempts a minute | Checks the password and returns a token |
+| `POST /auth/google` | Everyone | Signs in with Google |
+| `GET /auth/me` | Signed-in users | Returns the signed-in user |
+| `POST /auth/logout` | Signed-in users | Cancels the token |
+| `GET /services` | Everyone | Lists categories and services |
+| `GET /services/{id}/questions` | Customer | Lists the questions for one service |
+| `GET /requests` | Customer | Lists the customer's own requests |
+| `POST /requests` | Customer | Saves a new request |
+
+## Google Sign-In
+
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create an OAuth client of type "Web application".
+2. Under "Authorised JavaScript origins", add `http://localhost` and `http://localhost:5173`.
+3. Put the client ID in `GOOGLE_CLIENT_ID` in `backend/.env`.
+4. Copy `frontend/.env.example` to `frontend/.env`, and put the same ID in `VITE_GOOGLE_CLIENT_ID`.
+5. Restart both servers.
 
 ## Checks
 
